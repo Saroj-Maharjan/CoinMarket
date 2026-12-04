@@ -49,39 +49,42 @@ import com.sawrose.cryptotracker.ui.theme.greenBackground
 @Composable
 fun CoinDetailScreen(
     state: CoinListState,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
-
-    val contentColor = if (isSystemInDarkTheme()) {
-        Color.White
-    } else {
-        Color.Black
-    }
+    val contentColor =
+        if (isSystemInDarkTheme()) {
+            Color.White
+        } else {
+            Color.Black
+        }
 
     if (state.isLoading) {
         Box(
-            modifier = modifier
-                .fillMaxSize(),
-            contentAlignment = Alignment.Center
+            modifier =
+                modifier
+                    .fillMaxSize(),
+            contentAlignment = Alignment.Center,
         ) {
             CircularProgressIndicator()
         }
     } else if (state.selectedCoin != null) {
         val coin = state.selectedCoin
         Column(
-            modifier = modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .padding(16.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
+            modifier =
+                modifier
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+                    .padding(16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Icon(
-                imageVector = ImageVector.vectorResource(
-                    id = coin.iconRes
-                ),
+                imageVector =
+                    ImageVector.vectorResource(
+                        id = coin.iconRes,
+                    ),
                 contentDescription = coin.name,
                 modifier = Modifier.size(100.dp),
-                tint = MaterialTheme.colorScheme.primary
+                tint = MaterialTheme.colorScheme.primary,
             )
 
             Text(
@@ -89,7 +92,7 @@ fun CoinDetailScreen(
                 fontSize = 40.sp,
                 fontWeight = FontWeight.Black,
                 textAlign = TextAlign.Center,
-                color = contentColor
+                color = contentColor,
             )
 
             Text(
@@ -97,12 +100,12 @@ fun CoinDetailScreen(
                 fontSize = 20.sp,
                 fontWeight = FontWeight.Light,
                 textAlign = TextAlign.Center,
-                color = contentColor
+                color = contentColor,
             )
 
             FlowRow(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.Center
+                horizontalArrangement = Arrangement.Center,
             ) {
                 InfoCard(
                     title = stringResource(R.string.market_cap),
@@ -113,7 +116,7 @@ fun CoinDetailScreen(
                 InfoCard(
                     title = stringResource(id = R.string.price),
                     formattedText = "$ ${coin.priceUsd.formatted}",
-                    icon = ImageVector.vectorResource(R.drawable.dollar)
+                    icon = ImageVector.vectorResource(R.drawable.dollar),
                 )
 
                 val absoluteChangeFormatted =
@@ -121,26 +124,28 @@ fun CoinDetailScreen(
                         .toDisplayableNumber()
 
                 val isPositive = coin.changePercent24Hr.value > 0
-                val color = if (isPositive) {
-                    if (isSystemInDarkTheme()) Color.Green else greenBackground
-                } else {
-                    MaterialTheme.colorScheme.error
-                }
+                val color =
+                    if (isPositive) {
+                        if (isSystemInDarkTheme()) Color.Green else greenBackground
+                    } else {
+                        MaterialTheme.colorScheme.error
+                    }
 
                 InfoCard(
                     title = stringResource(id = R.string.change_last_24h),
                     formattedText = absoluteChangeFormatted.formatted,
-                    icon = if (isPositive) {
-                        ImageVector.vectorResource(id = R.drawable.trending)
-                    } else {
-                        ImageVector.vectorResource(id = R.drawable.trending_down)
-                    },
-                    contentColor = color
+                    icon =
+                        if (isPositive) {
+                            ImageVector.vectorResource(id = R.drawable.trending)
+                        } else {
+                            ImageVector.vectorResource(id = R.drawable.trending_down)
+                        },
+                    contentColor = color,
                 )
             }
 
             AnimatedVisibility(
-                visible = coin.coinPriceHistory.isNotEmpty()
+                visible = coin.coinPriceHistory.isNotEmpty(),
             ) {
                 var selectedDataPoint by remember {
                     mutableStateOf<DataPoint?>(null)
@@ -151,60 +156,63 @@ fun CoinDetailScreen(
                 var totalChartWidth by remember {
                     mutableFloatStateOf(0f)
                 }
-                val amountOfVisibleDataPoints = if (labelWidth > 0) {
-                    ((totalChartWidth - 2.5 * labelWidth) / labelWidth).toInt()
-                } else {
-                    0
-                }
-                val startIndex = (coin.coinPriceHistory.lastIndex - amountOfVisibleDataPoints)
-                    .coerceAtLeast(0)
+                val amountOfVisibleDataPoints =
+                    if (labelWidth > 0) {
+                        ((totalChartWidth - 2.5 * labelWidth) / labelWidth).toInt()
+                    } else {
+                        0
+                    }
+                val startIndex =
+                    (coin.coinPriceHistory.lastIndex - amountOfVisibleDataPoints)
+                        .coerceAtLeast(0)
                 LineChart(
                     dataPoints = coin.coinPriceHistory,
-                    style = ChartStyle(
-                        chartLineColor = MaterialTheme.colorScheme.primary,
-                        unselectedColor = MaterialTheme.colorScheme.secondary.copy(
-                            alpha = 0.3f
+                    style =
+                        ChartStyle(
+                            chartLineColor = MaterialTheme.colorScheme.primary,
+                            unselectedColor =
+                                MaterialTheme.colorScheme.secondary.copy(
+                                    alpha = 0.3f,
+                                ),
+                            selectedColor = MaterialTheme.colorScheme.primary,
+                            helperLinesThicknessPx = 5f,
+                            axisLinesThicknessPx = 5f,
+                            labelFontSize = 14.sp,
+                            minYLabelSpacing = 25.dp,
+                            verticalPadding = 8.dp,
+                            horizontalPadding = 8.dp,
+                            xAxisLabelSpacing = 8.dp,
                         ),
-                        selectedColor = MaterialTheme.colorScheme.primary,
-                        helperLinesThicknessPx = 5f,
-                        axisLinesThicknessPx = 5f,
-                        labelFontSize = 14.sp,
-                        minYLabelSpacing = 25.dp,
-                        verticalPadding = 8.dp,
-                        horizontalPadding = 8.dp,
-                        xAxisLabelSpacing = 8.dp
-                    ),
                     visibleDataPointsIndices = startIndex..coin.coinPriceHistory.lastIndex,
                     unit = "$",
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .aspectRatio(16 / 9f)
-                        .onSizeChanged { totalChartWidth = it.width.toFloat() },
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .aspectRatio(16 / 9f)
+                            .onSizeChanged { totalChartWidth = it.width.toFloat() },
                     selectedDataPoint = selectedDataPoint,
                     onSelectDataPoint = {
                         selectedDataPoint = it
                     },
-                    onXLabelWidthChange = { labelWidth = it }
+                    onXLabelWidthChange = { labelWidth = it },
                 )
             }
-
         }
     }
-
 }
-
 
 @PreviewLightDark
 @Composable
 private fun CoinDetailScreenPreview() {
-
     CryptoTrackerTheme {
         CoinDetailScreen(
-            state = CoinListState(
-                selectedCoin = previewCoin
-            ),
-            modifier = Modifier
-                .background(MaterialTheme.colorScheme.background)
+            state =
+                CoinListState(
+                    selectedCoin = previewCoin,
+                ),
+            modifier =
+                Modifier
+                    .background(MaterialTheme.colorScheme.background),
         )
     }
 }

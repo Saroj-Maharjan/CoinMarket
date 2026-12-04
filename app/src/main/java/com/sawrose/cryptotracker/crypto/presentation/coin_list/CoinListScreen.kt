@@ -23,21 +23,23 @@ import com.sawrose.cryptotracker.ui.theme.CryptoTrackerTheme
 fun CoinListScreen(
     modifier: Modifier = Modifier,
     state: CoinListState,
-    onAction: (CoinListAction) -> Unit = {}
+    onAction: (CoinListAction) -> Unit = {},
 ) {
     if (state.isLoading) {
         Box(
-            modifier = modifier
-                .fillMaxSize(),
-            contentAlignment = Alignment.Center
+            modifier =
+                modifier
+                    .fillMaxSize(),
+            contentAlignment = Alignment.Center,
         ) {
             CircularProgressIndicator()
         }
     } else {
         LazyColumn(
-            modifier = modifier
-                .fillMaxSize(),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+            modifier =
+                modifier
+                    .fillMaxSize(),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             itemsIndexed(state.coins) { index, coin ->
                 CoinListItem(
@@ -45,7 +47,7 @@ fun CoinListScreen(
                     onClick = {
                         onAction(CoinListAction.OnCoinClicked(coin))
                     },
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth(),
                 )
 
                 if (index != state.coins.lastIndex) {
@@ -54,7 +56,6 @@ fun CoinListScreen(
             }
         }
     }
-
 }
 
 @PreviewLightDark
@@ -62,14 +63,16 @@ fun CoinListScreen(
 private fun CoinListScreenPreview() {
     CryptoTrackerTheme {
         CoinListScreen(
-            state = CoinListState(
-                coins = (1..20).map {
-                    previewCoin
-                }
-            ),
-            modifier = Modifier
-                .background(MaterialTheme.colorScheme.background)
+            state =
+                CoinListState(
+                    coins =
+                        (1..20).map {
+                            previewCoin
+                        },
+                ),
+            modifier =
+                Modifier
+                    .background(MaterialTheme.colorScheme.background),
         )
     }
-
 }

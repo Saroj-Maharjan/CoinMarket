@@ -22,17 +22,17 @@ import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
 
 class CoinListViewModel(
-    private val coinRepository: CoinRepository
+    private val coinRepository: CoinRepository,
 ) : ViewModel() {
-
     private val _state = MutableStateFlow(CoinListState())
-    val state: StateFlow<CoinListState> = _state
-        .onStart { loadCoins() }
-        .stateIn(
-            scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(5_000L),
-            initialValue = CoinListState()
-        )
+    val state: StateFlow<CoinListState> =
+        _state
+            .onStart { loadCoins() }
+            .stateIn(
+                scope = viewModelScope,
+                started = SharingStarted.WhileSubscribed(5_000L),
+                initialValue = CoinListState(),
+            )
 
     private val _events = Channel<CoinListEvent>()
     val events = _events.receiveAsFlow()
@@ -51,51 +51,61 @@ class CoinListViewModel(
         }
 
         viewModelScope.launch {
-            coinRepository.getCoinHistory(
-                coinId = coinUI.id,
-                start = ZonedDateTime.now().minusDays(5),
-                endRange = ZonedDateTime.now()
-            ).collect { response ->
-                when (response) {
-                    is StoreReadResponse.Loading -> {
-                        // Optionally handle custom history loading if needed
-                    }
-                    is StoreReadResponse.Data -> {
-                        val dataPoints = response.value
-                            .sortedBy { it.dateTime }
-                            .map {
-                                DataPoint(
-                                    x = it.dateTime.hour.toFloat(),
-                                    y = it.priceUsd.toFloat(),
-                                    xLabel = DateTimeFormatter
-                                        .ofPattern("ha\nM/d")
-                                        .format(it.dateTime)
-                                )
+            coinRepository
+                .getCoinHistory(
+                    coinId = coinUI.id,
+                    start = ZonedDateTime.now().minusDays(5),
+                    endRange = ZonedDateTime.now(),
+                ).collect { response ->
+                    when (response) {
+                        is StoreReadResponse.Loading -> {
+                            // Optionally handle custom history loading if needed
+                        }
+
+                        is StoreReadResponse.Data -> {
+                            val dataPoints =
+                                response.value
+                                    .sortedBy { it.dateTime }
+                                    .map {
+                                        DataPoint(
+                                            x = it.dateTime.hour.toFloat(),
+                                            y = it.priceUsd.toFloat(),
+                                            xLabel =
+                                                DateTimeFormatter
+                                                    .ofPattern("ha\nM/d")
+                                                    .format(it.dateTime),
+                                        )
+                                    }
+                            _state.update {
+                                if (it.selectedCoin?.id == coinUI.id) {
+                                    it.copy(selectedCoin = it.selectedCoin?.copy(coinPriceHistory = dataPoints))
+                                } else {
+                                    it
+                                }
                             }
-                        _state.update {
-                            if (it.selectedCoin?.id == coinUI.id) {
-                                it.copy(selectedCoin = it.selectedCoin?.copy(coinPriceHistory = dataPoints))
-                            } else {
-                                it
-                            }
+                        }
+
+                        is StoreReadResponse.Error -> {
+                            val errorMsg =
+                                when (response) {
+                                    is StoreReadResponse.Error.Exception -> response.error.message
+                                    is StoreReadResponse.Error.Message -> response.message
+                                    else -> "UNKNOWN_ERROR"
+                                }
+                            val networkError =
+                                try {
+                                    NetworkError.valueOf(errorMsg ?: "")
+                                } catch (e: Exception) {
+                                    NetworkError.UNKNOWN_ERROR
+                                }
+                            _events.send(CoinListEvent.Error(networkError))
+                        }
+
+                        else -> {
+                            Unit
                         }
                     }
-                    is StoreReadResponse.Error -> {
-                        val errorMsg = when (response) {
-                            is StoreReadResponse.Error.Exception -> response.error.message
-                            is StoreReadResponse.Error.Message -> response.message
-                            else -> "UNKNOWN_ERROR"
-                        }
-                        val networkError = try {
-                            NetworkError.valueOf(errorMsg ?: "")
-                        } catch (e: Exception) {
-                            NetworkError.UNKNOWN_ERROR
-                        }
-                        _events.send(CoinListEvent.Error(networkError))
-                    }
-                    else -> Unit
                 }
-            }
         }
     }
 
@@ -108,32 +118,38 @@ class CoinListViewModel(
                             it.copy(isLoading = true)
                         }
                     }
+
                     is StoreReadResponse.Data -> {
                         _state.update {
                             it.copy(
                                 isLoading = false,
-                                coins = response.value.map(Coin::toCoinUI)
+                                coins = response.value.map(Coin::toCoinUI),
                             )
                         }
                     }
+
                     is StoreReadResponse.Error -> {
                         _state.update { it.copy(isLoading = false) }
-                        val errorMsg = when (response) {
-                            is StoreReadResponse.Error.Exception -> response.error.message
-                            is StoreReadResponse.Error.Message -> response.message
-                            else -> "UNKNOWN_ERROR"
-                        }
-                        val networkError = try {
-                            NetworkError.valueOf(errorMsg ?: "")
-                        } catch (e: Exception) {
-                            NetworkError.UNKNOWN_ERROR
-                        }
+                        val errorMsg =
+                            when (response) {
+                                is StoreReadResponse.Error.Exception -> response.error.message
+                                is StoreReadResponse.Error.Message -> response.message
+                                else -> "UNKNOWN_ERROR"
+                            }
+                        val networkError =
+                            try {
+                                NetworkError.valueOf(errorMsg ?: "")
+                            } catch (e: Exception) {
+                                NetworkError.UNKNOWN_ERROR
+                            }
                         _events.send(CoinListEvent.Error(networkError))
                     }
-                    else -> Unit
+
+                    else -> {
+                        Unit
+                    }
                 }
             }
         }
     }
-
 }

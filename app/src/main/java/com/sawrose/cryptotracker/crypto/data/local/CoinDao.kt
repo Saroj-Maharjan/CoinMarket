@@ -4,6 +4,7 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.Transaction
 import kotlinx.coroutines.flow.Flow
 
 @Dao
@@ -25,6 +26,24 @@ interface CoinDao {
 
     @Query("DELETE FROM coin_prices WHERE coinId = :coinId")
     suspend fun deleteHistory(coinId: String)
+
+    @Query("DELETE FROM coin_prices")
+    suspend fun deleteAllHistory()
+
+    @Transaction
+    suspend fun replaceCoins(coins: List<CoinEntity>) {
+        deleteAllCoins()
+        insertCoins(coins)
+    }
+
+    @Transaction
+    suspend fun replaceHistory(
+        coinId: String,
+        prices: List<CoinPriceEntity>,
+    ) {
+        deleteHistory(coinId)
+        insertHistory(prices)
+    }
 
     @Query("SELECT timestamp FROM failed_syncs WHERE `key` = :key")
     suspend fun getFailedSync(key: String): Long?

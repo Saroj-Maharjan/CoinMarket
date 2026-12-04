@@ -36,46 +36,52 @@ fun InfoCard(
     icon: ImageVector,
     modifier: Modifier = Modifier,
     contentColor: Color = MaterialTheme.colorScheme.onSurface,
-    formattedTextStyle: TextStyle = LocalTextStyle.current.copy(
-        textAlign = TextAlign.Center,
-        fontSize = 18.sp,
-        color = contentColor
-    )
+    formattedTextStyle: TextStyle =
+        LocalTextStyle.current.copy(
+            textAlign = TextAlign.Center,
+            fontSize = 18.sp,
+            color = contentColor,
+        ),
 ) {
     Card(
-        modifier = modifier
-            .padding(8.dp)
-            .shadow(
-                elevation = 15.dp,
-                shape = RectangleShape,
-                ambientColor = MaterialTheme.colorScheme.primary,
-                spotColor = MaterialTheme.colorScheme.primary,
-            ),
+        modifier =
+            modifier
+                .padding(8.dp)
+                .shadow(
+                    elevation = 15.dp,
+                    shape = RectangleShape,
+                    ambientColor = MaterialTheme.colorScheme.primary,
+                    spotColor = MaterialTheme.colorScheme.primary,
+                ),
         shape = RectangleShape,
-        border = BorderStroke(
-            width = 1.dp,
-            color = MaterialTheme.colorScheme.primary
-        ),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainer,
-            contentColor = contentColor
-        )
+        border =
+            BorderStroke(
+                width = 1.dp,
+                color = MaterialTheme.colorScheme.primary,
+            ),
+        colors =
+            CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                contentColor = contentColor,
+            ),
     ) {
         AnimatedContent(
             targetState = icon,
-            modifier = Modifier
-                .align(
-                    Alignment.CenterHorizontally
-                ),
-            label = "IconAnimation"
+            modifier =
+                Modifier
+                    .align(
+                        Alignment.CenterHorizontally,
+                    ),
+            label = "IconAnimation",
         ) { icon ->
             Icon(
                 imageVector = icon,
                 contentDescription = title,
-                modifier = Modifier
-                    .size(75.dp)
-                    .padding(top = 16.dp),
-                tint = contentColor
+                modifier =
+                    Modifier
+                        .size(75.dp)
+                        .padding(top = 16.dp),
+                tint = contentColor,
             )
         }
 
@@ -83,17 +89,19 @@ fun InfoCard(
 
         AnimatedContent(
             targetState = formattedText,
-            modifier = Modifier
-                .align(
-                    Alignment.CenterHorizontally
-                ),
-            label = "ValueAnimation"
+            modifier =
+                Modifier
+                    .align(
+                        Alignment.CenterHorizontally,
+                    ),
+            label = "ValueAnimation",
         ) { formattedText ->
             Text(
                 text = formattedText,
                 style = formattedTextStyle,
-                modifier = Modifier
-                    .padding(horizontal = 16.dp)
+                modifier =
+                    Modifier
+                        .padding(horizontal = 16.dp),
             )
         }
 
@@ -102,13 +110,14 @@ fun InfoCard(
         Text(
             text = title,
             textAlign = TextAlign.Center,
-            modifier = Modifier
-                .align(Alignment.CenterHorizontally)
-                .padding(horizontal = 16.dp)
-                .padding(bottom = 16.dp),
+            modifier =
+                Modifier
+                    .align(Alignment.CenterHorizontally)
+                    .padding(horizontal = 16.dp)
+                    .padding(bottom = 16.dp),
             fontSize = 12.sp,
             fontWeight = FontWeight.Light,
-            color = contentColor
+            color = contentColor,
         )
     }
 }
@@ -123,5 +132,4 @@ private fun InfoCardPreview() {
             icon = ImageVector.vectorResource(id = R.drawable.dollar),
         )
     }
-
 }

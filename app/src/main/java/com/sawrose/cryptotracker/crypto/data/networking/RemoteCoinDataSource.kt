@@ -21,43 +21,43 @@ import java.time.ZoneId
 import java.time.ZonedDateTime
 
 class RemoteCoinDataSource(
-    private val httpClient: HttpClient
+    private val httpClient: HttpClient,
 ) : CoinDataSource {
-    override suspend fun getCoins(): Result<List<Coin>, NetworkError> {
-        return safeCall<CoinResponseDto> {
+    override suspend fun getCoins(): Result<List<Coin>, NetworkError> =
+        safeCall<CoinResponseDto> {
             httpClient.get(
-                urlString = constructUrl("/assets")
+                urlString = constructUrl("/assets"),
             )
         }.map { response ->
             response.data.map(CoinDto::toCoin)
-
         }
-    }
 
     override suspend fun getCoinHistory(
         coinId: String,
         start: ZonedDateTime,
-        endRange: ZonedDateTime
+        endRange: ZonedDateTime,
     ): Result<List<CoinPrice>, NetworkError> {
-        val startMillis = start
-            .withZoneSameInstant(ZoneId.of("UTC"))
-            .toInstant()
-            .toEpochMilli()
+        val startMillis =
+            start
+                .withZoneSameInstant(ZoneId.of("UTC"))
+                .toInstant()
+                .toEpochMilli()
 
-        val endMillis = endRange
-            .withZoneSameInstant(ZoneId.of("UTC"))
-            .toInstant()
-            .toEpochMilli()
+        val endMillis =
+            endRange
+                .withZoneSameInstant(ZoneId.of("UTC"))
+                .toInstant()
+                .toEpochMilli()
 
         return safeCall<CoinHistoryDto> {
             httpClient.get(
-                urlString = constructUrl("/assets/$coinId/history")
-            ){
+                urlString = constructUrl("/assets/$coinId/history"),
+            ) {
                 parameter("interval", "h6")
                 parameter("start", startMillis)
                 parameter("end", endMillis)
             }
-        }.map {response ->
+        }.map { response ->
             response.data.map(CoinPriceDto::toCoinPrice)
         }
     }

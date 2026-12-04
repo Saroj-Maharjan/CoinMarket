@@ -10,6 +10,6 @@ interface CoinDataSource {
     suspend fun getCoinHistory(
         coinId: String,
         start: ZonedDateTime,
-        endRange: ZonedDateTime
+        endRange: ZonedDateTime,
     ): Result<List<CoinPrice>, NetworkError>
 }

@@ -26,9 +26,8 @@ import org.koin.androidx.compose.koinViewModel
 @Composable
 fun AdaptiveCoinListDetailPane(
     modifier: Modifier = Modifier,
-    viewmodel: CoinListViewModel = koinViewModel()
+    viewmodel: CoinListViewModel = koinViewModel(),
 ) {
-
     val state by viewmodel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
@@ -54,23 +53,22 @@ fun AdaptiveCoinListDetailPane(
                                 coroutineScope.launch {
                                     viewmodel.onAction(action)
                                     navigator.navigateTo(
-                                        pane = ListDetailPaneScaffoldRole.Detail
+                                        pane = ListDetailPaneScaffoldRole.Detail,
                                     )
                                 }
                             }
                         }
-                    }
+                    },
                 )
             }
         },
         detailPane = {
             AnimatedPane {
                 CoinDetailScreen(
-                    state = state
+                    state = state,
                 )
             }
         },
-        modifier = modifier
+        modifier = modifier,
     )
-
 }
